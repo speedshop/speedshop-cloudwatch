@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 - Added a Solid Queue integration that reports each supervisor's process metrics and per-queue metrics, in fork and async mode, and with Solid Queue's Puma plugin. Requires Solid Queue 1.6 or newer.
 
@@ -37,7 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial public release.
 
-[Unreleased]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/speedshop/speedshop-cloudwatch/compare/v0.1.0...v0.2.0
