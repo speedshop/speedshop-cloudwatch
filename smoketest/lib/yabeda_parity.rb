@@ -92,12 +92,14 @@ module Smoketest
             supervisor = Speedshop::Cloudwatch::SolidQueue.supervisor
             next unless supervisor&.pid == ::Process.pid
 
-            Speedshop::Cloudwatch::Observations::SolidQueue.process_observations(supervisor.process_id).each do |observation|
-              Smoketest::YabedaParity.report_solid_queue_observation(observation)
-            end
-            solid_queue_queues = Speedshop::Cloudwatch::Config.instance.solid_queue_queues
-            Speedshop::Cloudwatch::Observations::SolidQueue.queue_observations(solid_queue_queues).each do |observation|
-              Smoketest::YabedaParity.report_solid_queue_observation(observation)
+            ::SolidQueue::Record.connection_pool.with_connection do
+              Speedshop::Cloudwatch::Observations::SolidQueue.process_observations(supervisor.process_id).each do |observation|
+                Smoketest::YabedaParity.report_solid_queue_observation(observation)
+              end
+              solid_queue_queues = Speedshop::Cloudwatch::Config.instance.solid_queue_queues
+              Speedshop::Cloudwatch::Observations::SolidQueue.queue_observations(solid_queue_queues).each do |observation|
+                Smoketest::YabedaParity.report_solid_queue_observation(observation)
+              end
             end
           end
         end

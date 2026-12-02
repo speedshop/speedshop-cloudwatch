@@ -11,7 +11,9 @@ module Speedshop
         def setup_lifecycle_hooks
           ::SolidQueue.on_start do |supervisor|
             Speedshop::Cloudwatch::SolidQueue.supervisor = supervisor
-            Speedshop::Cloudwatch.configure { |c| c.collectors << :solid_queue }
+            Speedshop::Cloudwatch.configure do |c|
+              c.collectors << :solid_queue unless c.collectors.include?(:solid_queue)
+            end
             Speedshop::Cloudwatch.start!
           end
 
@@ -23,8 +25,16 @@ module Speedshop
         supervisor = self.class.supervisor
         return unless supervisor&.pid == ::Process.pid
 
-        observations = Observations::SolidQueue.process_observations(supervisor.process_id) +
-          Observations::SolidQueue.queue_observations(Config.instance.solid_queue_queues)
+        enabled_metrics = Config.instance.metrics[:solid_queue]
+        return if enabled_metrics.nil? || enabled_metrics.empty?
+
+        observations = ::SolidQueue::Record.connection_pool.with_connection do
+          Observations::SolidQueue.collect(
+            supervisor_id: supervisor.process_id,
+            solid_queue_queues: Config.instance.solid_queue_queues,
+            metrics: enabled_metrics
+          )
+        end
         observations.each do |observation|
           metric_mapper.report(
             metric: observation[:metric],
